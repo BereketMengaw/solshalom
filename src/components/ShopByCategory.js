@@ -1,21 +1,16 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { IoIosArrowRoundForward } from "react-icons/io";
-import { getCategory, productsIn } from "../products";
+import { categoryTiles as tiles, getCategory } from "../products";
+import { useCatalog } from "../catalog";
 import Blob from "./Blob";
 import Reveal from "./Reveal";
 import SectionHeading from "./SectionHeading";
 
-const tiles = [
-	{ id: "office-chairs", image: "/products/q8-1.jpg", big: true },
-	{ id: "conference", image: "/products/yc48-1.jpg" },
-	{ id: "desks-tables", image: "/products/mt-240-1.jpg" },
-	{ id: "reception-waiting", image: "/products/840c-1.jpg" },
-	{ id: "storage", image: "/products/a3-1.jpg" },
-];
-
-// Bento grid of the main categories, linking into the filtered catalog.
-const ShopByCategory = () => (
+// Bento grid of the main categories, linking into the filtered catalog. Tile photos are set at /admin.
+const ShopByCategory = () => {
+	const { cover, productsIn } = useCatalog();
+	return (
 	<section className='section bg-surface'>
 		<div className='container mx-auto'>
 			<SectionHeading eyebrow='Shop by category' title='Start with the room you are furnishing' />
@@ -42,7 +37,7 @@ const ShopByCategory = () => (
 								/>
 								{t.big ? (
 									<img
-										src={t.image}
+										src={cover(t.id)}
 										alt=''
 										loading='lazy'
 										className='absolute right-[4%] bottom-[6%] h-[82%] w-[60%] object-contain mix-blend-multiply transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none'
@@ -53,7 +48,7 @@ const ShopByCategory = () => (
 											i % 2 ? "rotate-3" : "-rotate-3"
 										}`}
 									>
-										<img src={t.image} alt='' loading='lazy' className='w-full h-full object-cover rounded-sm' />
+										<img src={cover(t.id)} alt='' loading='lazy' className='w-full h-full object-cover rounded-sm' />
 									</span>
 								)}
 								<div className='relative mt-auto p-4 sm:p-5'>
@@ -71,6 +66,7 @@ const ShopByCategory = () => (
 			</div>
 		</div>
 	</section>
-);
+	);
+};
 
 export default ShopByCategory;

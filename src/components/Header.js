@@ -2,7 +2,8 @@ import React, { useEffect, useRef, useState } from "react";
 import { CgMenuRight, CgClose } from "react-icons/cg";
 import { IoIosArrowDown, IoIosArrowRoundForward } from "react-icons/io";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { categories, productsIn } from "../products";
+import { categories } from "../products";
+import { useCatalog } from "../catalog";
 import { navigation } from "../data";
 import Mark from "../assets/brand/mark.png";
 import company from "../company";
@@ -12,6 +13,7 @@ import ThemeToggle from "./ThemeToggle";
 const HEADER_HEIGHT = 80;
 
 const ProductsMenu = ({ isActive }) => {
+	const { productsIn } = useCatalog();
 	const [open, setOpen] = useState(false);
 	const ref = useRef(null);
 	const location = useLocation();

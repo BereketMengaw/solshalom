@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { IoIosArrowRoundForward, IoIosSearch } from "react-icons/io";
-import { products, categories, getCategory } from "../products";
+import { categories, getCategory } from "../products";
+import { useCatalog } from "../catalog";
 import ProductCard from "./ProductCard";
 import SectionHeading from "./SectionHeading";
 
@@ -21,7 +22,9 @@ const Chip = ({ active, onClick, children, count }) => (
 	</button>
 );
 
-export const CategoryFilter = ({ active, onChange }) => (
+export const CategoryFilter = ({ active, onChange }) => {
+	const { products } = useCatalog();
+	return (
 	<div className='-mx-4 px-4 sm:mx-0 sm:px-0 overflow-x-auto scrollbar-none'>
 		<div className='flex sm:flex-wrap gap-2 pb-1'>
 			<Chip active={!active} onClick={() => onChange(null)} count={products.length}>
@@ -39,16 +42,18 @@ export const CategoryFilter = ({ active, onChange }) => (
 			))}
 		</div>
 	</div>
-);
+	);
+};
 
 // Homepage section: filterable preview of the catalog.
 const HOME_LIMIT = 8;
 
 const Catalog = () => {
+	const { products } = useCatalog();
 	const [active, setActive] = useState(null);
 	const list = useMemo(
 		() => (active ? products.filter((p) => p.category === active) : products.filter((p) => p.images.length)),
-		[active]
+		[active, products]
 	);
 	const shown = list.slice(0, HOME_LIMIT);
 	const category = active && getCategory(active);
@@ -97,6 +102,7 @@ const Catalog = () => {
 
 // Full catalog page at /products
 export const CatalogPage = () => {
+	const { products } = useCatalog();
 	const [params, setParams] = useSearchParams();
 	const [query, setQuery] = useState("");
 	const category = getCategory(params.get("category"));
@@ -109,7 +115,7 @@ export const CatalogPage = () => {
 				(!active || p.category === active) &&
 				(!q || p.code.toLowerCase().includes(q) || p.name.toLowerCase().includes(q))
 		);
-	}, [active, query]);
+	}, [active, query, products]);
 
 	const setActive = (id) => setParams(id ? { category: id } : {});
 

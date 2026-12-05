@@ -2,12 +2,14 @@ import React, { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { FaWhatsapp, FaTelegramPlane } from "react-icons/fa";
 import { IoIosCall, IoIosMail, IoIosCheckmarkCircle } from "react-icons/io";
-import { getProduct, getCategory, productsIn } from "../products";
+import { getCategory } from "../products";
+import { useCatalog } from "../catalog";
 import company, { whatsappLink, telegramLink, telLink } from "../company";
 import ProductCard, { ProductImage, productMessage } from "./ProductCard";
 
 const ProductDetails = () => {
 	const { productId } = useParams();
+	const { getProduct, productsIn, ready } = useCatalog();
 	const product = getProduct(productId);
 	const [index, setIndex] = useState(0);
 
@@ -18,6 +20,14 @@ const ProductDetails = () => {
 			document.title = `${company.name} — Office Furniture`;
 		};
 	}, [product]);
+
+	if (!product && !ready) {
+		return (
+			<main className='pt-20'>
+				<div className='container mx-auto py-24 text-center text-ink-soft'>Loading…</div>
+			</main>
+		);
+	}
 
 	if (!product) {
 		return (

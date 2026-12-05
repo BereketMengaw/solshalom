@@ -2,7 +2,8 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { FaWhatsapp } from "react-icons/fa";
 import { IoIosArrowRoundForward } from "react-icons/io";
-import { hero, stats } from "../data";
+import { hero, makeStats } from "../data";
+import { useCatalog } from "../catalog";
 import { whatsappLink } from "../company";
 import CountUp from "./CountUp";
 
@@ -20,6 +21,7 @@ const backdrop = {
 };
 
 const Hero = () => {
+	const { products } = useCatalog();
 	const [lead, ...rest] = hero.title.split(" ");
 
 	return (
@@ -60,7 +62,7 @@ const Hero = () => {
 				</div>
 
 				<dl className='mt-16 w-full max-w-3xl grid grid-cols-3 divide-x divide-line border-y border-line bg-surface/70 backdrop-blur'>
-					{stats.map((s) => (
+					{makeStats(products.length).map((s) => (
 						<div key={s.label} className='flex flex-col items-center py-5 sm:py-6 px-2'>
 							<dt className='order-2 mt-1 text-[11px] sm:text-xs uppercase tracking-[0.18em] text-ink-soft'>{s.label}</dt>
 							<dd className='order-1 font-display text-3xl sm:text-5xl font-semibold text-ink'>

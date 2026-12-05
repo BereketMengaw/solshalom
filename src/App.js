@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { Suspense, lazy, useEffect } from "react";
 import { BrowserRouter as Router, Routes, Route, useLocation } from "react-router-dom";
 import Header from "./components/Header";
 import Hero from "./components/Hero";
@@ -12,6 +12,10 @@ import Contact from "./components/Contact";
 import Footer from "./components/Footer";
 import BackToTop from "./components/BackToTop";
 import ProductDetails from "./components/ProductDetails";
+import { refreshCatalog } from "./catalog";
+
+// The admin page is a separate bundle: visitors never download it.
+const Admin = lazy(() => import("./admin/Admin"));
 
 // Scroll to the top on page change, or to #section when linked from another page.
 function ScrollManager() {
@@ -44,9 +48,9 @@ function HomePage() {
 	);
 }
 
-function App() {
+function PublicSite() {
 	return (
-		<Router>
+		<>
 			<ScrollManager />
 			<div className='w-full mx-auto bg-white'>
 				<Header />
@@ -59,6 +63,28 @@ function App() {
 				<Footer />
 				<BackToTop />
 			</div>
+		</>
+	);
+}
+
+function App() {
+	useEffect(() => {
+		refreshCatalog();
+	}, []);
+
+	return (
+		<Router>
+			<Routes>
+				<Route
+					path='/admin/*'
+					element={
+						<Suspense fallback={<div className='min-h-screen flex items-center justify-center text-ink-soft'>Loading…</div>}>
+							<Admin />
+						</Suspense>
+					}
+				/>
+				<Route path='*' element={<PublicSite />} />
+			</Routes>
 		</Router>
 	);
 }

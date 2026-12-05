@@ -1,15 +1,19 @@
 import React from "react";
 import { gallery } from "../data";
+import { useCatalog } from "../catalog";
 import SectionHeading from "./SectionHeading";
 import Reveal from "./Reveal";
 
-// Team / workshop / showroom photos. Swap the images in data.js when the client sends them.
-const Gallery = () => (
+// Team / workshop / showroom photos, managed at /admin.
+const Gallery = () => {
+	const { gallery: images } = useCatalog();
+	if (!images.length) return null;
+	return (
 	<section id='gallery' className='section bg-card'>
 		<div className='container mx-auto'>
 			<SectionHeading eyebrow='Our work' title={gallery.title} subtitle={gallery.subtitle} />
 			<div className='grid grid-cols-2 lg:grid-cols-4 lg:grid-rows-2 gap-3 sm:gap-4'>
-				{gallery.images.map((img, i) => (
+				{images.map((img, i) => (
 					<Reveal
 						as='figure'
 						key={img.src}
@@ -33,6 +37,7 @@ const Gallery = () => (
 			</div>
 		</div>
 	</section>
-);
+	);
+};
 
 export default Gallery;

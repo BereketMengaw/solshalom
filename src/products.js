@@ -1,6 +1,6 @@
 // Sol Shalom Trading product catalog.
 // Source: client spreadsheets (web3.xlsx, web site.xlsx). Photos live in /public/products/<id>-<n>.jpg.
-// To add a product: drop its photos in public/products and add an entry below.
+// To add or edit a product, use the admin page at /admin. This file is the offline backup.
 
 // The 7 main categories, as supplied by the company.
 export const categories = [
@@ -11,6 +11,16 @@ export const categories = [
 	{ id: "reception-waiting", name: "Reception & Waiting", blurb: "Create a professional first impression." },
 	{ id: "conference", name: "Conference Furniture", blurb: "Tables and seating for meetings and collaboration." },
 	{ id: "sofas", name: "Sofa", blurb: "Leather sofa sets for offices and reception areas." },
+];
+
+// Homepage "Shop by category" tiles: which categories appear and their default photos.
+// The admin can change each photo; these are the backup values.
+export const categoryTiles = [
+	{ id: "office-chairs", image: "/products/q8-1.jpg", big: true },
+	{ id: "conference", image: "/products/yc48-1.jpg" },
+	{ id: "desks-tables", image: "/products/mt-240-1.jpg" },
+	{ id: "reception-waiting", image: "/products/840c-1.jpg" },
+	{ id: "storage", image: "/products/a3-1.jpg" },
 ];
 
 // Product entries below still use the original detailed types; this maps each type to its main category.
@@ -337,15 +347,17 @@ const raw = [
 		features: ["MDF construction", "Magazine holder"], specs: [["Size", "60 × 60 × 45 cm"]] },
 ];
 
-// Products without photos (7518, CFT 120, CFT 60 for now) stay hidden until their photos are added.
-export const products = raw
-	.filter((p) => p.photos > 0)
-	.map(({ photos, ...p }) => ({
-		...p,
-		type: p.category,
-		category: legacyCategory[p.category] || p.category,
-		images: Array.from({ length: photos }, (_, i) => `/products/${p.id}-${i + 1}.jpg`),
-	}));
+// Every product, including ones without photos yet (7518, CFT 120, CFT 60), which stay hidden.
+// This bundled list is the backup copy: the live catalog comes from Supabase and is edited at /admin.
+export const allProducts = raw.map(({ photos, category, ...p }, i) => ({
+	...p,
+	category: legacyCategory[category] || category,
+	images: Array.from({ length: photos }, (_, n) => `/products/${p.id}-${n + 1}.jpg`),
+	published: photos > 0,
+	sort_order: i * 10,
+}));
+
+export const products = allProducts.filter((p) => p.published);
 
 export const getProduct = (id) => products.find((p) => p.id === id);
 export const getCategory = (id) => categories.find((c) => c.id === (legacyCategory[id] || id));

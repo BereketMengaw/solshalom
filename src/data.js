@@ -1,5 +1,5 @@
 // Site copy for Sol Shalom Trading. Products live in products.js, business details in company.js.
-import { products, categories } from "./products";
+import { categories } from "./products";
 import company from "./company";
 
 export const navigation = [
@@ -19,9 +19,9 @@ export const hero = {
 	services: ["Manufacturing", "Importing", "Custom Solutions", "Delivery & Installation", "After-Sales Support"],
 };
 
-export const stats = [
+export const makeStats = (productCount) => [
 	{ value: `${new Date().getFullYear() - company.since}+`, label: "Years supplying offices" },
-	{ value: `${Math.floor(products.length / 10) * 10}+`, label: "Furniture models" },
+	{ value: `${Math.floor(productCount / 10) * 10}+`, label: "Furniture models" },
 	{ value: String(categories.length), label: "Product categories" },
 ];
 
@@ -58,7 +58,7 @@ export const steps = {
 	],
 };
 
-// TODO(client): replace with real team and workshop/showroom photos.
+// Backup copy of the gallery; the live one is edited at /admin.
 export const gallery = {
 	title: "Inside Sol Shalom",
 	subtitle: "A look at the furniture we supply, set up and ready for work.",
