@@ -29,6 +29,8 @@ jobs:
           SUPABASE_URL: https://iyfhlezttzieycatmeeq.supabase.co
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: node scripts/backup-supabase.mjs out
+      - name: Keep Vercel from deploying this branch
+        run: echo '{ "git": { "deploymentEnabled": false } }' > out/vercel.json
       - name: Commit if anything changed
         working-directory: out
         run: |
