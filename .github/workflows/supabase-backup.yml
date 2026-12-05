@@ -1,0 +1,38 @@
+# Weekly backup of the admin-edited catalog and uploaded photos to the "backups" branch.
+name: Back up catalog
+on:
+  schedule:
+    - cron: "41 5 * * 0"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Open the backups branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin backups; then
+            git fetch origin backups
+            git worktree add out backups
+          else
+            git worktree add --orphan -b backups out
+          fi
+      - name: Download catalog and photos
+        env:
+          SUPABASE_URL: https://iyfhlezttzieycatmeeq.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node scripts/backup-supabase.mjs out
+      - name: Commit if anything changed
+        working-directory: out
+        run: |
+          git add -A
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Catalog backup $(date -u +%F)"
+          git push origin backups
